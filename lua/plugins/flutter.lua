@@ -24,6 +24,33 @@ return {
     { "<leader>Fo", "<cmd>FlutterOutlineToggle<CR>", desc = "Flutter outline" },
     { "<leader>Fl", "<cmd>FlutterLogToggle<CR>", desc = "Flutter logs" },
     { "<leader>Fp", "<cmd>FlutterPubGet<CR>", desc = "Flutter pub get" },
+
+    -- flutter codegen, l10n, analyze & test
+    {
+      "<leader>Fb",
+      "<cmd>w<CR><cmd>botright 12split | term dart run build_runner watch<CR>",
+      desc = "Build runner watch",
+    },
+    {
+      "<leader>FB",
+      "<cmd>w<CR><cmd>botright 12split | term dart run build_runner build<CR>",
+      desc = "Build runner once",
+    },
+    {
+      "<leader>Fg",
+      "<cmd>w<CR><cmd>botright 10split | term flutter gen-l10n<CR>",
+      desc = "Flutter gen-l10n",
+    },
+    {
+      "<leader>Ft",
+      "<cmd>w<CR><cmd>botright 12split | term flutter test<CR>",
+      desc = "Flutter test",
+    },
+    {
+      "<leader>Fa",
+      "<cmd>w<CR><cmd>botright 12split | term flutter analyze<CR>",
+      desc = "Flutter analyze",
+    },
   },
   dependencies = {
     "nvim-lua/plenary.nvim",
