@@ -119,7 +119,8 @@ return {
     local client_capabilities = vim.lsp.protocol.make_client_capabilities()
     local capabilities = require("blink.cmp").get_lsp_capabilities(client_capabilities)
 
-    -- dartls is managed by flutter-tools.nvim, so only configure Lua and Bun (TS/JS + Biome) here
+    -- dartls is managed by flutter-tools.nvim and rust-analyzer by rustaceanvim,
+    -- so only configure Lua and Bun (TS/JS + Biome) here
     local servers = {
       lua_ls = {
         settings = {
@@ -148,7 +149,8 @@ return {
     }
 
     local ensure_installed = vim.tbl_keys(servers)
-    vim.list_extend(ensure_installed, { "stylua" })
+    -- codelldb is the Rust debug adapter picked up by rustaceanvim
+    vim.list_extend(ensure_installed, { "stylua", "codelldb" })
 
     require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
     require("mason-lspconfig").setup({

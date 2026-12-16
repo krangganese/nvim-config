@@ -130,6 +130,7 @@ return {
       spec = {
         { "<leader>f", group = "find" },
         { "<leader>F", group = "flutter" },
+        { "<leader>R", group = "rust" },
         { "<leader>d", group = "debug" },
         { "<leader>b", group = "bun / buffer" },
         { "<leader>c", group = "code" },

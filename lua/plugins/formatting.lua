@@ -22,6 +22,8 @@ return {
       typescriptreact = { "biome", lsp_format = "fallback" },
       json = { "biome", lsp_format = "fallback" },
       jsonc = { "biome", lsp_format = "fallback" },
+      -- rustfmt ships with the rustup toolchain
+      rust = { "rustfmt", lsp_format = "fallback" },
       -- dart formatting is handled directly by dartls
       dart = { lsp_format = "first" },
     },

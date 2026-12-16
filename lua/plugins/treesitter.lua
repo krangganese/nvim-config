@@ -15,6 +15,10 @@ return {
       "xml",
       "yaml",
 
+      -- rust
+      "rust",
+      "ron",
+
       -- bun & web
       "typescript",
       "tsx",
