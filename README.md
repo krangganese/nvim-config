@@ -20,7 +20,9 @@
         ├── completion.lua
         ├── lsp.lua
         ├── formatting.lua
-        └── flutter.lua
+        ├── debug.lua     # shared DAP (Flutter & Rust)
+        ├── flutter.lua
+        └── rust.lua
 ```
 
 ## Key Note
@@ -98,7 +100,7 @@
 
 ### Flutter Android (`flutter-tools.nvim`)
 
-*Ehen opening `.dart` files or triggers anything below.*
+*Loaded when opening `.dart` files or triggering anything below.*
 
 | Key | Mode | Action |
 | :--- | :--- | :--- |
@@ -111,8 +113,31 @@
 | `<leader>Fl` | Normal | Toggle dev log split |
 | `<leader>Fp` | Normal | Run `flutter pub get` |
 | `<leader>Fq` | Normal | Quit running Flutter session |
+| `<leader>Fb` / `<leader>FB` | Normal | `build_runner` watch / build once |
+| `<leader>Fg` | Normal | Run `flutter gen-l10n` |
+| `<leader>Ft` | Normal | Run `flutter test` |
+| `<leader>Fa` | Normal | Run `flutter analyze` |
+
+### Rust (`rustaceanvim` & `crates.nvim`)
+
+*rust-analyzer starts when opening `.rs` files. Clippy lints show as diagnostics. In `Cargo.toml`, crate versions and completion come from `crates.nvim`.*
+
+| Key | Mode | Action |
+| :--- | :--- | :--- |
+| `<leader>Rr` | Normal | Pick and run a runnable (`cargo run`, examples, ...) |
+| `<leader>Rt` | Normal | Pick and run a test |
+| `<leader>Rd` | Normal | Pick and debug a target (codelldb) |
+| `<leader>Rm` | Normal | Expand macro under cursor |
+| `<leader>Re` | Normal | Explain error under cursor |
+| `<leader>RD` | Normal | Render full diagnostic |
+| `<leader>Rc` | Normal | Open `Cargo.toml` |
+| `<leader>Rp` | Normal | Go to parent module |
+| `<leader>Rb` | Normal | Run `cargo build` in a bottom split |
+| `<leader>Rl` | Normal | Run `cargo clippy` in a bottom split |
 
 ### Debugger / DAP (`nvim-dap` & `nvim-dap-ui`)
+
+*Shared by Flutter and Rust. Start Rust sessions with `<leader>Rd`; after that the keys below work the same.*
 
 | Key | Mode | Action |
 | :--- | :--- | :--- |
@@ -126,7 +151,7 @@
 
 ### Formatting (`conform.nvim`)
 
-*Files are formatted automatically on save 
+*Files are formatted automatically on save.*
 
 | Key | Mode | Action |
 | :--- | :--- | :--- |
@@ -134,3 +159,100 @@
 | `<leader>br` | Normal | Save and run current file with `bun run %` |
 | `<leader>bt` | Normal | Run `bun test` in a bottom split |
 | `<leader>bi` | Normal | Run `bun install` in a bottom split |
+
+---
+
+## Setup on a New Device
+
+Steps below assume Arch Linux. On other distros, install the same packages with your package manager.
+
+### 1. Base requirements
+
+```sh
+sudo pacman -S --needed neovim git base-devel ripgrep fzf unzip curl nodejs npm \
+  wl-clipboard ttf-jetbrains-mono-nerd
+```
+
+| Package | Why |
+| :--- | :--- |
+| `neovim` | Must be **0.12 or newer** (`nvim --version`) |
+| `base-devel` | C compiler for Treesitter parsers |
+| `ripgrep`, `fzf` | Backends for `fzf-lua` search |
+| `nodejs`, `npm` | Mason installs `ts_ls` and `biome` through npm |
+| `wl-clipboard` | System clipboard on Wayland (use `xclip` on X11) |
+| Nerd Font | Icons; set it as your terminal font |
+
+### 2. Clone the config
+
+```sh
+# back up any existing config first
+mv ~/.config/nvim ~/.config/nvim.bak 2>/dev/null
+mv ~/.local/share/nvim ~/.local/share/nvim.bak 2>/dev/null
+
+git clone git@github.com:krangganese/nvim-config.git ~/.config/nvim
+# without an SSH key: git clone https://github.com/krangganese/nvim-config.git ~/.config/nvim
+```
+
+### 3. Install plugins at the locked versions
+
+```sh
+nvim --headless "+Lazy! restore" +qa
+```
+
+Then open `nvim` normally. On first start, Mason installs `lua_ls`, `ts_ls`, `biome`, `stylua` and `codelldb` (watch progress with `:Mason`). Treesitter parsers compile in the background. Restart once both are done.
+
+### 4. Language toolchains
+
+Install only the stacks you need on that device.
+
+**Bun / TypeScript**
+
+```sh
+curl -fsSL https://bun.sh/install | bash
+```
+
+**Rust**
+
+```sh
+sudo pacman -S rustup
+rustup default stable
+# rust-analyzer must come from rustup (not Mason) so it matches the toolchain
+rustup component add rust-analyzer rustfmt clippy
+```
+
+**Flutter / Android**
+
+The SDK paths are hardcoded in `lua/config/options.lua`. Use these exact locations, or edit that file:
+
+| SDK | Path |
+| :--- | :--- |
+| Flutter | `~/development/flutter` |
+| Android SDK | `~/development/android-sdk` |
+
+```sh
+mkdir -p ~/development
+git clone https://github.com/flutter/flutter.git -b stable ~/development/flutter
+
+# Android: download "Command line tools only" from developer.android.com/studio,
+# then extract it so this path exists:
+#   ~/development/android-sdk/cmdline-tools/latest/bin/sdkmanager
+export ANDROID_HOME=~/development/android-sdk
+# Gradle downloads the needed platforms & build-tools itself once licenses are accepted
+$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "emulator"
+
+~/development/flutter/bin/flutter config --android-sdk ~/development/android-sdk
+~/development/flutter/bin/flutter doctor --android-licenses
+~/development/flutter/bin/flutter doctor
+```
+
+### 5. Verify
+
+Inside Neovim:
+
+| Check | Expected |
+| :--- | :--- |
+| `:checkhealth` | No errors for `lazy`, `mason`, `nvim-treesitter`, `vim.lsp` |
+| `:Mason` | All five tools installed |
+| Open a `.rs` file, then `:LspInfo` | `rust-analyzer` attached |
+| Open a `.dart` file, then `:FlutterDevices` | Device list appears |
+| Open a `.ts` file, then `:LspInfo` | `ts_ls` and `biome` attached |
