@@ -178,9 +178,9 @@ sudo pacman -S --needed neovim git base-devel ripgrep fzf unzip curl nodejs npm 
 | `neovim` | Must be **0.12 or newer** (`nvim --version`) |
 | `base-devel` | C compiler for Treesitter parsers |
 | `ripgrep`, `fzf` | Backends for `fzf-lua` search |
-| `nodejs`, `npm` | Mason installs `ts_ls` and `biome` through npm |
+| `nodejs`, `npm` | Mason installs `ts_ls` and `biome` through npm, and `ts_ls` runs on Node. Needed even for Bun projects |
 | `wl-clipboard` | System clipboard on Wayland (use `xclip` on X11) |
-| Nerd Font | Icons; set it as your terminal font |
+| Nerd Font | Icons; set it as your terminal font. On WSL, install the font on Windows and select it in Windows Terminal |
 
 ### 2. Clone the config
 
@@ -199,7 +199,13 @@ git clone git@github.com:krangganese/nvim-config.git ~/.config/nvim
 nvim --headless "+Lazy! restore" +qa
 ```
 
-Then open `nvim` normally. On first start, Mason installs `lua_ls`, `ts_ls`, `biome`, `stylua` and `codelldb` (watch progress with `:Mason`). Treesitter parsers compile in the background. Restart once both are done.
+Then install the Mason tools (`lua_ls`, `ts_ls`, `biome`, `stylua`, `codelldb`):
+
+```sh
+nvim --headless "+MasonToolsInstallSync" +qa
+```
+
+Mason also installs missing tools whenever a file is opened, but not on a bare `nvim` start. Treesitter parsers compile in the background the first time you open a file. Restart once they are done.
 
 ### 4. Language toolchains
 
@@ -214,6 +220,7 @@ curl -fsSL https://bun.sh/install | bash
 **Rust**
 
 ```sh
+# rustup conflicts with the `rust` package; remove that first if it is installed
 sudo pacman -S rustup
 rustup default stable
 # rust-analyzer must come from rustup (not Mason) so it matches the toolchain
@@ -254,5 +261,7 @@ Inside Neovim:
 | `:checkhealth` | No errors for `lazy`, `mason`, `nvim-treesitter`, `vim.lsp` |
 | `:Mason` | All five tools installed |
 | Open a `.rs` file, then `:LspInfo` | `rust-analyzer` attached |
+| `:checkhealth rustaceanvim` | `rust-analyzer`, `cargo` and `codelldb` found |
+| Open a `Cargo.toml` | Crate versions shown next to dependencies |
 | Open a `.dart` file, then `:FlutterDevices` | Device list appears |
 | Open a `.ts` file, then `:LspInfo` | `ts_ls` and `biome` attached |
